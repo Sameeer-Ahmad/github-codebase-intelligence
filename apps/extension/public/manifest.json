@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub Codebase Intelligence",
+  "version": "0.1.0",
+  "description": "Understand public GitHub repositories using repository analysis and AI.",
+  "action": {
+    "default_popup": "index.html"
+  }
+}
