@@ -3,6 +3,7 @@ import {
   fetchRepositoryAiOverview,
   type AiOverview as AiOverviewData,
 } from '../../lib/apiClient'
+import { saveHistoryResult } from '../../lib/historyStorage'
 
 type AiOverviewState =
   | { status: 'idle' }
@@ -18,6 +19,12 @@ function AiOverview({ owner, repo }: { owner: string; repo: string }) {
     try {
       const overview = await fetchRepositoryAiOverview(owner, repo)
       setState({ status: 'loaded', overview })
+
+      void saveHistoryResult(owner, repo, { aiOverview: overview }).catch(
+        (error) => {
+          console.error('Failed to save AI overview to history', error)
+        },
+      )
     } catch (error) {
       setState({ status: 'error', message: (error as Error).message })
     }
