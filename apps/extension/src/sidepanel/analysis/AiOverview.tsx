@@ -6,6 +6,7 @@ import {
 import { saveHistoryResult } from '../../lib/historyStorage'
 import { formatAiOverviewAsMarkdown } from '../../lib/formatAsMarkdown'
 import { downloadMarkdownFile } from '../../lib/downloadMarkdown'
+import { splitArchitectureLayer } from '../../lib/formatArchitectureLayer'
 import DownloadIcon from '../../components/DownloadIcon'
 
 type AiOverviewState =
@@ -113,13 +114,17 @@ export function AiOverviewResult({
       <h3>Architecture</h3>
       <p>{overview.architecture.description}</p>
       {overview.architecture.layers.length > 0 && (
-        <div className="badge-row">
-          {overview.architecture.layers.map((layer) => (
-            <span key={layer} className="badge">
-              {layer}
-            </span>
-          ))}
-        </div>
+        <ul>
+          {overview.architecture.layers.map((layer) => {
+            const { label, detail } = splitArchitectureLayer(layer)
+            return (
+              <li key={layer} className="insight-item">
+                <strong>{label}</strong>
+                {detail && <span className="section-meta">{detail}</span>}
+              </li>
+            )
+          })}
+        </ul>
       )}
 
       <h3>Codebase Structure</h3>
