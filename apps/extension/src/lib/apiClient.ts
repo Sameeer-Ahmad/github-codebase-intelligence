@@ -1,0 +1,101 @@
+const API_BASE_URL = 'http://localhost:3001/api/v1'
+
+export type RepositoryDetails = {
+  name: string
+  owner: string
+  fullName: string
+  description: string | null
+  url: string
+  homepage: string | null
+  stars: number
+  watchers: number
+  forks: number
+  openIssues: number
+  sizeInKb: number
+  defaultBranch: string
+  language: string | null
+  license: string | null
+  visibility: string
+  createdAt: string
+  updatedAt: string
+  pushedAt: string
+}
+
+export type Technology = {
+  name: string
+  category: 'language' | 'framework' | 'runtime' | 'tool'
+  evidence: string
+}
+
+export type RepositoryStructure = {
+  topLevelDirectories: string[]
+  topLevelFiles: string[]
+  totalFileCount: number
+  truncated: boolean
+}
+
+export type ImportantFile = {
+  path: string
+  priority: 'high' | 'medium'
+  reason: string
+}
+
+export type ImportantDirectory = {
+  path: string
+  priority: 'high' | 'medium'
+  reason: string
+}
+
+export type RepositoryOverview = {
+  description: string | null
+  readmeSummary: string | null
+  primaryLanguage: string | null
+  defaultBranch: string
+}
+
+export type HealthFactor = {
+  name: string
+  passed: boolean
+  points: number
+  description: string
+}
+
+export type RepositoryHealth = {
+  score: number
+  maxScore: number
+  factors: HealthFactor[]
+}
+
+export type LearningPathStep = {
+  step: number
+  title: string
+  path: string | null
+  reason: string
+}
+
+export type RepositoryAnalysis = {
+  repository: RepositoryDetails
+  overview: RepositoryOverview
+  technologies: Technology[]
+  structure: RepositoryStructure
+  importantFiles: ImportantFile[]
+  importantDirectories: ImportantDirectory[]
+  health: RepositoryHealth
+  learningPath: LearningPathStep[]
+}
+
+export async function fetchRepositoryAnalysis(
+  owner: string,
+  repo: string,
+): Promise<RepositoryAnalysis> {
+  const response = await fetch(
+    `${API_BASE_URL}/repositories/${owner}/${repo}/analysis`,
+  )
+  const body = await response.json()
+
+  if (!response.ok || !body.success) {
+    throw new Error(body?.error ?? 'Failed to load repository analysis')
+  }
+
+  return body.data as RepositoryAnalysis
+}
