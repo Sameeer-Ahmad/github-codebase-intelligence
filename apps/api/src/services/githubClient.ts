@@ -12,7 +12,12 @@ async function requestFromGithub<T>(path: string): Promise<T> {
 
   try {
     response = await fetch(`${env.GITHUB_API_BASE_URL}${path}`, {
-      headers: { Accept: 'application/vnd.github+json' },
+      headers: {
+        Accept: 'application/vnd.github+json',
+        ...(env.GITHUB_TOKEN
+          ? { Authorization: `Bearer ${env.GITHUB_TOKEN}` }
+          : {}),
+      },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
   } catch {
@@ -70,7 +75,12 @@ export async function getFileContent(
   try {
     response = await fetch(
       `${env.GITHUB_RAW_BASE_URL}/${owner}/${repo}/${branch}/${encodeURIComponent(path)}`,
-      { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+      {
+        headers: env.GITHUB_TOKEN
+          ? { Authorization: `Bearer ${env.GITHUB_TOKEN}` }
+          : {},
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      },
     )
   } catch {
     return null
