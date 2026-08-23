@@ -4,6 +4,7 @@ import {
   fetchRepositoryAnalysis,
   type RepositoryAnalysis,
 } from '../lib/apiClient'
+import BracketSparkLogo from '../components/BracketSparkLogo'
 import RepositoryDetails from './RepositoryDetails'
 import Overview from './analysis/Overview'
 import Technologies from './analysis/Technologies'
@@ -14,6 +15,7 @@ import LearningPath from './analysis/LearningPath'
 import AiOverview from './analysis/AiOverview'
 import AdvancedInsights from './analysis/AdvancedInsights'
 import History from './analysis/History'
+import './SidePanel.css'
 
 type AnalysisState =
   | { status: 'loading' }
@@ -71,40 +73,60 @@ function SidePanel() {
   )
 
   return (
-    <div>
-      <header>
-        <span>GitHub Codebase Intelligence</span>
+    <div className="side-panel">
+      <header className="panel-header">
+        <div className="panel-header-brand">
+          <BracketSparkLogo size={20} />
+          <span className="panel-header-title">
+            GitHub Codebase Intelligence
+          </span>
+        </div>
         {repository && (
-          <p>
+          <p className="panel-header-repo mono">
             {repository.owner}/{repository.repo}
           </p>
         )}
       </header>
 
-      <div>
-        {isDetectingRepository && <p>Checking the current page...</p>}
+      <div className="panel-content">
+        {isDetectingRepository && (
+          <div className="state-banner">
+            <span className="spinner" aria-hidden="true" />
+            <span>Checking the current page...</span>
+          </div>
+        )}
 
         {!isDetectingRepository && !repository && (
-          <p>
-            No GitHub repository detected. Visit a public repository to
-            analyze it.
-          </p>
+          <div className="empty-state">
+            <div className="empty-state-icon" aria-hidden="true">
+              <BracketSparkLogo size={24} />
+            </div>
+            <p>
+              No GitHub repository detected. Visit a public repository to
+              analyze it.
+            </p>
+          </div>
         )}
 
         {repository && (
           <>
             {analysisState.status === 'loading' && (
-              <p>Analyzing repository...</p>
+              <div className="state-banner">
+                <span className="spinner" aria-hidden="true" />
+                <span>Analyzing repository...</span>
+              </div>
             )}
 
             {analysisState.status === 'error' && (
-              <p>
-                Could not load repository analysis: {analysisState.message}
-              </p>
+              <div className="state-banner-card is-error">
+                <p>
+                  Could not load repository analysis: {analysisState.message}
+                </p>
+              </div>
             )}
 
             {analysisState.status === 'loaded' && (
-              <div>
+              <div className="analysis-sections">
                 <RepositoryDetails
                   repository={analysisState.analysis.repository}
                 />
@@ -126,6 +148,8 @@ function SidePanel() {
               </div>
             )}
 
+            <div className="panel-divider" />
+
             <AiOverview
               key={`${repository.owner}/${repository.repo}`}
               owner={repository.owner}
@@ -139,6 +163,8 @@ function SidePanel() {
             />
           </>
         )}
+
+        <div className="panel-divider" />
 
         <History />
       </div>

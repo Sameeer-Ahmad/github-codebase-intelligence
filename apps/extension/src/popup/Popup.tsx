@@ -1,4 +1,6 @@
 import { useActiveTabRepository } from '../hooks/useActiveTabRepository'
+import BracketSparkLogo from '../components/BracketSparkLogo'
+import './Popup.css'
 
 async function openSidePanel() {
   const [activeTab] = await chrome.tabs.query({
@@ -18,6 +20,7 @@ function Popup() {
   return (
     <div className="popup">
       <header className="popup-header">
+        <BracketSparkLogo size={22} />
         <div>
           <h1>GitHub Codebase Intelligence</h1>
           <p className="popup-tagline">AI-powered repository analysis</p>
@@ -55,6 +58,9 @@ function Popup() {
 
       {!isLoading && !repository && (
         <div className="empty-state">
+          <div className="empty-state-icon" aria-hidden="true">
+            <BracketSparkLogo size={24} />
+          </div>
           <p>Open a public GitHub repository to analyze its codebase.</p>
         </div>
       )}

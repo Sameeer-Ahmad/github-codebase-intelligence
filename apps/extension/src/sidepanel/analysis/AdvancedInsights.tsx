@@ -6,6 +6,7 @@ import {
 import { saveHistoryResult } from '../../lib/historyStorage'
 import { formatAdvancedAnalysisAsMarkdown } from '../../lib/formatAsMarkdown'
 import { downloadMarkdownFile } from '../../lib/downloadMarkdown'
+import DownloadIcon from '../../components/DownloadIcon'
 
 type AdvancedInsightsState =
   | { status: 'idle' }
@@ -193,6 +194,7 @@ export function AdvancedInsightsResult({
         className="btn btn-secondary btn-sm insight-export"
         onClick={handleExportInsights}
       >
+        <DownloadIcon />
         Export as Markdown
       </button>
     </div>

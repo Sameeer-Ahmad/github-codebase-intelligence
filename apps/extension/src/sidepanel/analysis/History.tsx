@@ -3,6 +3,24 @@ import { listHistoryEntries, type HistoryEntry } from '../../lib/historyStorage'
 import { AiOverviewResult } from './AiOverview'
 import { AdvancedInsightsResult } from './AdvancedInsights'
 
+function HistoryRowIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+    </svg>
+  )
+}
+
 function formatRelativeTime(isoDate: string): string {
   const diffMinutes = Math.round(
     (Date.now() - new Date(isoDate).getTime()) / 60_000,
@@ -45,16 +63,22 @@ function History() {
     entries.find((entry) => entryKey(entry) === selectedKey) ?? null
 
   return (
-    <section>
-      <h2>History</h2>
-      <button type="button" onClick={handleRefresh}>
-        Refresh
-      </button>
+    <section className="card insight-panel">
+      <div className="history-header">
+        <h2 className="insight-panel-title">History</h2>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={handleRefresh}
+        >
+          Refresh
+        </button>
+      </div>
 
       {entries.length === 0 ? (
-        <p>No repositories analyzed yet.</p>
+        <p className="section-meta">No repositories analyzed yet.</p>
       ) : (
-        <ul>
+        <ul className="history-list">
           {entries.map((entry) => {
             const key = entryKey(entry)
             const isSelected = key === selectedKey
@@ -63,11 +87,22 @@ function History() {
               <li key={key}>
                 <button
                   type="button"
-                  onClick={() => setSelectedKey(key)}
+                  className={`history-row${isSelected ? ' is-selected' : ''}`}
                   aria-pressed={isSelected}
+                  onClick={() => setSelectedKey(key)}
                 >
-                  {entry.owner}/{entry.repo} —{' '}
-                  {formatRelativeTime(entry.generatedAt)}
+                  <span className="history-row-icon" aria-hidden="true">
+                    <HistoryRowIcon />
+                  </span>
+                  <span className="history-row-main">
+                    <span className="mono history-row-name">
+                      {entry.owner}/{entry.repo}
+                    </span>
+                    <span className="history-row-time">
+                      {formatRelativeTime(entry.generatedAt)}
+                    </span>
+                  </span>
+                  <span className="badge badge-accent">Cached</span>
                 </button>
               </li>
             )
@@ -76,10 +111,10 @@ function History() {
       )}
 
       {selectedEntry && (
-        <div>
-          <p>
+        <div className="history-detail">
+          <p className="section-meta">
             Showing cached history for{' '}
-            <strong>
+            <strong className="mono">
               {selectedEntry.owner}/{selectedEntry.repo}
             </strong>{' '}
             (generated {formatRelativeTime(selectedEntry.generatedAt)}) — this
@@ -91,8 +126,8 @@ function History() {
           )}
 
           {selectedEntry.aiOverview && (
-            <div>
-              <h3>AI Repository Overview</h3>
+            <div className="card history-result">
+              <h3 className="history-result-title">AI Repository Overview</h3>
               <AiOverviewResult
                 owner={selectedEntry.owner}
                 repo={selectedEntry.repo}
@@ -102,8 +137,8 @@ function History() {
           )}
 
           {selectedEntry.advancedAnalysis && (
-            <div>
-              <h3>Advanced Intelligence</h3>
+            <div className="card history-result">
+              <h3 className="history-result-title">Advanced Intelligence</h3>
               <AdvancedInsightsResult
                 owner={selectedEntry.owner}
                 repo={selectedEntry.repo}
