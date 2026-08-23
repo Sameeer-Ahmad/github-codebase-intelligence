@@ -4,6 +4,8 @@ import {
   type AiOverview as AiOverviewData,
 } from '../../lib/apiClient'
 import { saveHistoryResult } from '../../lib/historyStorage'
+import { formatAiOverviewAsMarkdown } from '../../lib/formatAsMarkdown'
+import { downloadMarkdownFile } from '../../lib/downloadMarkdown'
 
 type AiOverviewState =
   | { status: 'idle' }
@@ -68,17 +70,26 @@ function AiOverview({ owner, repo }: { owner: string; repo: string }) {
       )}
 
       {state.status === 'loaded' && (
-        <AiOverviewResult overview={state.overview} />
+        <AiOverviewResult owner={owner} repo={repo} overview={state.overview} />
       )}
     </section>
   )
 }
 
 export function AiOverviewResult({
+  owner,
+  repo,
   overview,
 }: {
+  owner: string
+  repo: string
   overview: AiOverviewData
 }) {
+  function handleExportOverview() {
+    const markdown = formatAiOverviewAsMarkdown(owner, repo, overview)
+    downloadMarkdownFile(`${owner}-${repo}-ai-overview.md`, markdown)
+  }
+
   return (
     <div className="section-body insight-content">
       <h3>Summary</h3>
@@ -176,6 +187,14 @@ export function AiOverviewResult({
           ))}
         </ul>
       )}
+
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm insight-export"
+        onClick={handleExportOverview}
+      >
+        Export as Markdown
+      </button>
     </div>
   )
 }

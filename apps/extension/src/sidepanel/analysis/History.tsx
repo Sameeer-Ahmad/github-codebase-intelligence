@@ -93,14 +93,22 @@ function History() {
           {selectedEntry.aiOverview && (
             <div>
               <h3>AI Repository Overview</h3>
-              <AiOverviewResult overview={selectedEntry.aiOverview} />
+              <AiOverviewResult
+                owner={selectedEntry.owner}
+                repo={selectedEntry.repo}
+                overview={selectedEntry.aiOverview}
+              />
             </div>
           )}
 
           {selectedEntry.advancedAnalysis && (
             <div>
               <h3>Advanced Intelligence</h3>
-              <AdvancedInsightsResult analysis={selectedEntry.advancedAnalysis} />
+              <AdvancedInsightsResult
+                owner={selectedEntry.owner}
+                repo={selectedEntry.repo}
+                analysis={selectedEntry.advancedAnalysis}
+              />
             </div>
           )}
         </div>
