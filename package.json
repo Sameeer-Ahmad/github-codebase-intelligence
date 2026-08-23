@@ -10,10 +10,13 @@
     "dev:extension": "npm run dev --workspace extension",
     "dev:api": "npm run dev --workspace api",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@types/node": "^26.2.0",
+    "prettier": "^3.9.6",
     "typescript": "^7.0.2"
   }
 }
