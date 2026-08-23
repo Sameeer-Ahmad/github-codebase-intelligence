@@ -5,5 +5,14 @@
   "description": "Understand public GitHub repositories using repository analysis and AI.",
   "action": {
     "default_popup": "index.html"
-  }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "permissions": ["activeTab", "sidePanel"],
+  "host_permissions": ["http://localhost:3001/*", "https://github.com/*"]
 }
