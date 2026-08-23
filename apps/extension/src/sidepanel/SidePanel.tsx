@@ -27,13 +27,14 @@ function useRepositoryAnalysis(
   repo: string | undefined,
 ) {
   const [state, setState] = useState<AnalysisState>({ status: 'loading' })
+  const [retryCount, setRetryCount] = useState(0)
 
   const repositoryKey = owner && repo ? `${owner}/${repo}` : undefined
-  const [trackedRepositoryKey, setTrackedRepositoryKey] =
-    useState(repositoryKey)
+  const fetchKey = repositoryKey ? `${repositoryKey}:${retryCount}` : undefined
+  const [trackedFetchKey, setTrackedFetchKey] = useState(fetchKey)
 
-  if (repositoryKey !== trackedRepositoryKey) {
-    setTrackedRepositoryKey(repositoryKey)
+  if (fetchKey !== trackedFetchKey) {
+    setTrackedFetchKey(fetchKey)
     setState({ status: 'loading' })
   }
 
@@ -59,15 +60,19 @@ function useRepositoryAnalysis(
     return () => {
       isCancelled = true
     }
-  }, [owner, repo])
+  }, [owner, repo, retryCount])
 
-  return state
+  function retry() {
+    setRetryCount((count) => count + 1)
+  }
+
+  return { state, retry }
 }
 
 function SidePanel() {
   const { isLoading: isDetectingRepository, repository } =
     useActiveTabRepository()
-  const analysisState = useRepositoryAnalysis(
+  const { state: analysisState, retry: retryAnalysis } = useRepositoryAnalysis(
     repository?.owner,
     repository?.repo,
   )
@@ -122,6 +127,13 @@ function SidePanel() {
                 <p>
                   Could not load repository analysis: {analysisState.message}
                 </p>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={retryAnalysis}
+                >
+                  Try again
+                </button>
               </div>
             )}
 
