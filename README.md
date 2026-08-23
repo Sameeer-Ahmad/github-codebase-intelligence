@@ -98,15 +98,16 @@ npm install
 
 The backend reads configuration from a local `.env` file at `apps/api/.env`. This file is git-ignored and must never be committed. Create it with the following variables as needed:
 
-| Variable              | Required                         | Purpose                                                        |
-| --------------------- | -------------------------------- | -------------------------------------------------------------- |
-| `PORT`                | No (defaults to `3001`)          | Port the API server listens on.                                |
-| `NODE_ENV`            | No (defaults to `development`)   | Environment mode; affects CORS behavior (see below).           |
-| `GITHUB_API_BASE_URL` | No (defaults to GitHub's API)    | Base URL for GitHub's REST API.                                |
-| `GITHUB_RAW_BASE_URL` | No (defaults to raw GitHub host) | Base URL for fetching raw file content.                        |
-| `GEMINI_API_KEY`      | Only for AI features             | Enables AI Repository Overview and Advanced Intelligence.      |
-| `GEMINI_MODEL`        | No (has a default model)         | Overrides the Gemini model used.                               |
-| `ALLOWED_ORIGINS`     | Only when `NODE_ENV=production`  | Comma-separated list of origins allowed by CORS in production. |
+| Variable              | Required                          | Purpose                                                                                                     |
+| --------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `PORT`                | No (defaults to `3001`)           | Port the API server listens on.                                                                             |
+| `NODE_ENV`            | No (defaults to `development`)    | Environment mode; affects CORS behavior (see below).                                                        |
+| `GITHUB_API_BASE_URL` | No (defaults to GitHub's API)     | Base URL for GitHub's REST API.                                                                             |
+| `GITHUB_RAW_BASE_URL` | No (defaults to raw GitHub host)  | Base URL for fetching raw file content.                                                                     |
+| `GITHUB_TOKEN`        | No, but recommended in production | Authenticates requests to GitHub's API; without it, GitHub's much lower unauthenticated rate limit applies. |
+| `GEMINI_API_KEY`      | Only for AI features              | Enables AI Repository Overview and Advanced Intelligence.                                                   |
+| `GEMINI_MODEL`        | No (has a default model)          | Overrides the Gemini model used.                                                                            |
+| `ALLOWED_ORIGINS`     | Only when `NODE_ENV=production`   | Comma-separated list of origins allowed by CORS in production.                                              |
 
 Without `GEMINI_API_KEY`, all deterministic analysis features still work; only AI Repository Overview and Advanced Intelligence are unavailable.
 
@@ -145,6 +146,38 @@ This produces a `dist` directory at `apps/extension/dist`. To load it in Chrome:
 4. Select the `apps/extension/dist` directory.
 
 The backend API must be running for the extension to fetch repository analysis or AI results.
+
+## Deployment
+
+**Backend (Render)**
+
+The API is deployed as a Render web service, built from the repository root (not `apps/api`), since it's an npm workspaces monorepo and dependencies are installed from the root `package-lock.json`.
+
+- Build command: `npm install && npm run build --workspace=apps/api`
+- Start command: `npm run start --workspace=apps/api`
+- Health check path: `/health`
+
+Set these environment variables in the Render dashboard (never in a committed file):
+
+| Variable          | Value                                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`        | `production`                                                                                                               |
+| `GITHUB_TOKEN`    | A GitHub personal access token (secret).                                                                                   |
+| `GEMINI_API_KEY`  | A Gemini API key (secret).                                                                                                 |
+| `ALLOWED_ORIGINS` | Comma-separated list of allowed origins, including the extension's `chrome-extension://<extension-id>` origin (see below). |
+
+`GITHUB_TOKEN` and `GEMINI_API_KEY` are secrets: never commit them, and never hardcode them into extension or backend source. `ALLOWED_ORIGINS` and `NODE_ENV` are plain configuration, not secrets.
+
+**Extension → API connection**
+
+The extension talks to the API at a build-time URL (`apps/extension/src/lib/config.ts`): `http://localhost:3001` in development, and the deployed Render URL in a production build (`npm run build`). The production URL is also declared in `apps/extension/public/manifest.json` under `host_permissions`, since Manifest V3 requires the API host to be explicitly permitted.
+
+**Finding the Chrome extension ID and updating `ALLOWED_ORIGINS`**
+
+1. Build the extension (`cd apps/extension && npm run build`) and load `apps/extension/dist` as an unpacked extension via `chrome://extensions` (Developer mode on).
+2. Chrome assigns an ID shown on the extension's card on that page (a 32-character string).
+3. Add `chrome-extension://<that-id>` to the Render `ALLOWED_ORIGINS` value. In production, CORS only allows an exact match against this list (see `apps/api/src/config/cors.ts`), so the origin must be added verbatim.
+4. If the extension is later published to the Chrome Web Store or reloaded unpacked from a different machine, its ID can change — update `ALLOWED_ORIGINS` to match.
 
 ## AI behavior
 
