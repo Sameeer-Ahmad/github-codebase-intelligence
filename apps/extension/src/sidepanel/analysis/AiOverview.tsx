@@ -6,6 +6,7 @@ import {
 import { saveHistoryResult } from '../../lib/historyStorage'
 import { formatAiOverviewAsMarkdown } from '../../lib/formatAsMarkdown'
 import { downloadMarkdownFile } from '../../lib/downloadMarkdown'
+import DownloadIcon from '../../components/DownloadIcon'
 
 type AiOverviewState =
   | { status: 'idle' }
@@ -193,6 +194,7 @@ export function AiOverviewResult({
         className="btn btn-secondary btn-sm insight-export"
         onClick={handleExportOverview}
       >
+        <DownloadIcon />
         Export as Markdown
       </button>
     </div>
