@@ -11,6 +11,7 @@ const envSchema = z.object({
     .url()
     .default('https://raw.githubusercontent.com'),
   ALLOWED_ORIGINS: z.string().default(''),
+  GITHUB_TOKEN: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-3.6-flash'),
 })
