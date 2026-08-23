@@ -1,12 +1,8 @@
-import express from 'express'
+import { createApp } from './app.js'
+import { env } from './config/env.js'
 
-const app = express()
-const port = process.env.PORT ?? 3000
+const app = createApp()
 
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok' })
-})
-
-app.listen(port, () => {
-  console.log(`API server listening on port ${port}`)
+app.listen(env.PORT, () => {
+  console.log(`API server listening on port ${env.PORT}`)
 })
