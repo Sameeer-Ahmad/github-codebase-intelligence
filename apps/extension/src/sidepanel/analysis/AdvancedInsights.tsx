@@ -4,6 +4,8 @@ import {
   type AdvancedAnalysis,
 } from '../../lib/apiClient'
 import { saveHistoryResult } from '../../lib/historyStorage'
+import { formatAdvancedAnalysisAsMarkdown } from '../../lib/formatAsMarkdown'
+import { downloadMarkdownFile } from '../../lib/downloadMarkdown'
 
 type AdvancedInsightsState =
   | { status: 'idle' }
@@ -70,17 +72,30 @@ function AdvancedInsights({ owner, repo }: { owner: string; repo: string }) {
       )}
 
       {state.status === 'loaded' && (
-        <AdvancedInsightsResult analysis={state.analysis} />
+        <AdvancedInsightsResult
+          owner={owner}
+          repo={repo}
+          analysis={state.analysis}
+        />
       )}
     </section>
   )
 }
 
 export function AdvancedInsightsResult({
+  owner,
+  repo,
   analysis,
 }: {
+  owner: string
+  repo: string
   analysis: AdvancedAnalysis
 }) {
+  function handleExportInsights() {
+    const markdown = formatAdvancedAnalysisAsMarkdown(owner, repo, analysis)
+    downloadMarkdownFile(`${owner}-${repo}-advanced-intelligence.md`, markdown)
+  }
+
   return (
     <div className="section-body insight-content">
       <h3>Architecture</h3>
@@ -172,6 +187,14 @@ export function AdvancedInsightsResult({
           ))}
         </ul>
       )}
+
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm insight-export"
+        onClick={handleExportInsights}
+      >
+        Export as Markdown
+      </button>
     </div>
   )
 }
