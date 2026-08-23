@@ -12,6 +12,7 @@ import Structure from './analysis/Structure'
 import ImportantFiles from './analysis/ImportantFiles'
 import LearningPath from './analysis/LearningPath'
 import AiOverview from './analysis/AiOverview'
+import AdvancedInsights from './analysis/AdvancedInsights'
 
 type AnalysisState =
   | { status: 'loading' }
@@ -126,6 +127,12 @@ function SidePanel() {
 
             <AiOverview
               key={`${repository.owner}/${repository.repo}`}
+              owner={repository.owner}
+              repo={repository.repo}
+            />
+
+            <AdvancedInsights
+              key={`advanced-${repository.owner}/${repository.repo}`}
               owner={repository.owner}
               repo={repository.repo}
             />
