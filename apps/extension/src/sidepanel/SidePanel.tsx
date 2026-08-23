@@ -11,6 +11,7 @@ import Health from './analysis/Health'
 import Structure from './analysis/Structure'
 import ImportantFiles from './analysis/ImportantFiles'
 import LearningPath from './analysis/LearningPath'
+import AiOverview from './analysis/AiOverview'
 
 type AnalysisState =
   | { status: 'loading' }
@@ -122,6 +123,12 @@ function SidePanel() {
                 />
               </div>
             )}
+
+            <AiOverview
+              key={`${repository.owner}/${repository.repo}`}
+              owner={repository.owner}
+              repo={repository.repo}
+            />
           </>
         )}
       </div>

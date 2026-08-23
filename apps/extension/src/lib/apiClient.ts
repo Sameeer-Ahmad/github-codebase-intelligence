@@ -99,3 +99,29 @@ export async function fetchRepositoryAnalysis(
 
   return body.data as RepositoryAnalysis
 }
+
+export type AiOverview = {
+  summary: { purpose: string; primaryTechnologies: string[] }
+  architecture: { description: string; layers: string[] }
+  codebaseStructure: Array<{ path: string; explanation: string }>
+  keyFlows: Array<{ name: string; description: string; evidence: string }>
+  importantFiles: Array<{ path: string; why: string }>
+  onboarding: { startHere: string; nextSteps: string; keyAreas: string[] }
+  technicalObservations: string[]
+}
+
+export async function fetchRepositoryAiOverview(
+  owner: string,
+  repo: string,
+): Promise<AiOverview> {
+  const response = await fetch(
+    `${API_BASE_URL}/repositories/${owner}/${repo}/ai-overview`,
+  )
+  const body = await response.json()
+
+  if (!response.ok || !body.success) {
+    throw new Error(body?.error ?? 'Failed to generate the AI overview')
+  }
+
+  return body.data as AiOverview
+}
