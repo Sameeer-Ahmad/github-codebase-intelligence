@@ -125,3 +125,37 @@ export async function fetchRepositoryAiOverview(
 
   return body.data as AiOverview
 }
+
+export type AdvancedAnalysis = {
+  architecture: { layers: string[]; relationships: string }
+  dependencies: Array<{ name: string; role: string; relationships: string }>
+  applicationFlows: Array<{
+    name: string
+    entryPoint: string
+    description: string
+    relevantFiles: string[]
+    evidence: string
+  }>
+  changeGuide: Array<{
+    area: string
+    files: Array<{ path: string; why: string }>
+    startHere: string
+  }>
+  risks: Array<{ area: string; concern: string; evidence: string }>
+}
+
+export async function fetchRepositoryAdvancedAnalysis(
+  owner: string,
+  repo: string,
+): Promise<AdvancedAnalysis> {
+  const response = await fetch(
+    `${API_BASE_URL}/repositories/${owner}/${repo}/advanced-analysis`,
+  )
+  const body = await response.json()
+
+  if (!response.ok || !body.success) {
+    throw new Error(body?.error ?? 'Failed to generate the advanced analysis')
+  }
+
+  return body.data as AdvancedAnalysis
+}
