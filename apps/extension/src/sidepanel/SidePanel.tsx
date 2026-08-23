@@ -13,6 +13,7 @@ import ImportantFiles from './analysis/ImportantFiles'
 import LearningPath from './analysis/LearningPath'
 import AiOverview from './analysis/AiOverview'
 import AdvancedInsights from './analysis/AdvancedInsights'
+import History from './analysis/History'
 
 type AnalysisState =
   | { status: 'loading' }
@@ -138,6 +139,8 @@ function SidePanel() {
             />
           </>
         )}
+
+        <History />
       </div>
     </div>
   )

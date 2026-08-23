@@ -3,6 +3,7 @@ import {
   fetchRepositoryAdvancedAnalysis,
   type AdvancedAnalysis,
 } from '../../lib/apiClient'
+import { saveHistoryResult } from '../../lib/historyStorage'
 
 type AdvancedInsightsState =
   | { status: 'idle' }
@@ -18,6 +19,12 @@ function AdvancedInsights({ owner, repo }: { owner: string; repo: string }) {
     try {
       const analysis = await fetchRepositoryAdvancedAnalysis(owner, repo)
       setState({ status: 'loaded', analysis })
+
+      void saveHistoryResult(owner, repo, { advancedAnalysis: analysis }).catch(
+        (error) => {
+          console.error('Failed to save advanced analysis to history', error)
+        },
+      )
     } catch (error) {
       setState({ status: 'error', message: (error as Error).message })
     }
