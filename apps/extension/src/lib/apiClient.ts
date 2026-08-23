@@ -1,4 +1,6 @@
-const API_BASE_URL = 'http://localhost:3001/api/v1'
+import { API_BASE_URL } from './config.js'
+
+const API_V1_URL = `${API_BASE_URL}/api/v1`
 
 export type RepositoryDetails = {
   name: string
@@ -89,7 +91,7 @@ export async function fetchRepositoryAnalysis(
   repo: string,
 ): Promise<RepositoryAnalysis> {
   const response = await fetch(
-    `${API_BASE_URL}/repositories/${owner}/${repo}/analysis`,
+    `${API_V1_URL}/repositories/${owner}/${repo}/analysis`,
   )
   const body = await response.json()
 
@@ -115,7 +117,7 @@ export async function fetchRepositoryAiOverview(
   repo: string,
 ): Promise<AiOverview> {
   const response = await fetch(
-    `${API_BASE_URL}/repositories/${owner}/${repo}/ai-overview`,
+    `${API_V1_URL}/repositories/${owner}/${repo}/ai-overview`,
   )
   const body = await response.json()
 
@@ -149,7 +151,7 @@ export async function fetchRepositoryAdvancedAnalysis(
   repo: string,
 ): Promise<AdvancedAnalysis> {
   const response = await fetch(
-    `${API_BASE_URL}/repositories/${owner}/${repo}/advanced-analysis`,
+    `${API_V1_URL}/repositories/${owner}/${repo}/advanced-analysis`,
   )
   const body = await response.json()
 
